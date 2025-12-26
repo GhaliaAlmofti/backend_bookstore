@@ -9,36 +9,35 @@ use Illuminate\Http\Request;
 class BookController extends Controller
 {
     public function index() {
-        return response()->json(Book::with('category')->get());
+        // Correct the relationship path: Book -> Subcategory -> Category
+        return response()->json(Book::with('subcategory.category')->get());
     }
 
-    public function store(Request $request)
-{
-    $data = $request->validate([
-        'title'          => 'required|string|max:255',
-        'price'          => 'required|numeric|min:0',
-        'stock'          => 'required|integer|min:0',
-        'subcategory_id' => 'required|exists:subcategories,id',
-    ]);
+    public function store(Request $request) {
+        $data = $request->validate([
+            'title'          => 'required|string|max:255',
+            'price'          => 'required|numeric|min:0',
+            'stock'          => 'required|integer|min:0',
+            'subcategory_id' => 'required|exists:subcategories,id',
+        ]);
 
-    $book = Book::create($data);
-
-    return response()->json([
-        'message' => 'Book added successfully',
-        'data' => $book->load('subcategory.category')
-    ], 201);
-}
+        $book = Book::create($data);
+        return response()->json([
+            'message' => 'Book added successfully',
+            'data' => $book->load('subcategory.category')
+        ], 201);
+    }
 
     public function update(Request $request, Book $book) {
         $data = $request->validate([
-            'title' => 'string',
-            'price' => 'numeric',
-            'stock' => 'integer',
-            'category_id' => 'exists:categories,id'
+            'title'          => 'sometimes|string',
+            'price'          => 'sometimes|numeric',
+            'stock'          => 'sometimes|integer',
+            'subcategory_id' => 'sometimes|exists:subcategories,id' // Fixed: was category_id
         ]);
 
         $book->update($data);
-        return response()->json($book);
+        return response()->json($book->load('subcategory.category'));
     }
 
     public function destroy(Book $book) {

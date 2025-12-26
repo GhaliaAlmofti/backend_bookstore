@@ -11,7 +11,6 @@ class SubcategoryController extends Controller
     {
         $query = Subcategory::query();
 
-        // This is for your React frontend: /api/admin/subcategories?category_id=1
         if ($request->has('category_id')) {
             $query->where('category_id', $request->category_id);
         }
